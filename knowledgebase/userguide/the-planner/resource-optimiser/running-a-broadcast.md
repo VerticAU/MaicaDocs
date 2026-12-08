@@ -70,6 +70,12 @@ As responses come in, Maica processes them in real time:
 In First In, Best Dressed, Resources are immediately set to Confirmed as they Accept an offer without any additional steps required from Rostering Staff. This will automatically add the Shift into their Planner.
 {% endhint %}
 
+Each acceptance is checked against the Shift's requirements before the Resource is confirmed. If a Resource accepts but no longer holds a required Skill or Attribute, or falls outside the Participant's Worker Preferences, their offer is Withdrawn and they are told they no longer meet the requirements. The Shift stays open for the next Resource to accept.
+
+{% hint style="warning" %}
+A Resource is also Withdrawn at this point if they have since accepted a clashing offer or been booked elsewhere. The message names the Appointment that clashes, so a scheduler can see why the acceptance did not stand.
+{% endhint %}
+
 Once the third Resource is confirmed:
 
 * The Appointment is marked as **Filled**
@@ -77,6 +83,10 @@ Once the third Resource is confirmed:
 
 {% hint style="success" %}
 Rostering Staff will still be able to see them on the Record as Withdrawn Resources and this can be used for Reporting purposes
+{% endhint %}
+
+{% hint style="info" %}
+The same closing rule applies however the Shift was filled. If a scheduler allocates the last Resource directly instead of confirming an offer, the remaining open offers are still Withdrawn.
 {% endhint %}
 
 ## Highest Scoring
@@ -127,9 +137,17 @@ Once the response window does end (or all responses are received), Maica evaluat
 2. Ranks those Resources using their Optimisation Score based on Ranking Criteria defined above
 3. Confirms the top 3 Resources
 
-Any remaining Accepted offers are set to **Withdrawn**.
+Any remaining Accepted offers are set to **Withdrawn**. An Accepted Resource who can no longer be scored, for example because they have since been deactivated or fall outside the Resource Pool, is Withdrawn rather than ranked.
 
 The Appointment is now marked as **Filled**.
+
+{% hint style="info" %}
+If the Appointment has been Cancelled or Completed by the time the window ends, no one is confirmed and no notification is sent.
+{% endhint %}
+
+{% hint style="info" %}
+Scoring measures travel from each Resource's stored geolocation, so a travel weighting in your Ranking Criteria affects which Resources are confirmed. A Resource whose travel cannot be measured is scored on the remaining criteria instead of being ruled out.
+{% endhint %}
 
 ## Manual Selection
 
@@ -171,6 +189,10 @@ During the broadcast:
 In this scenario, Resources will get an alert on the Mobile App that they have Accepted a Shift and now awaiting Managers Approval.
 {% endhint %}
 
+{% hint style="warning" %}
+A Resource who accepts a Manual Approval offer is checked for a clashing confirmed booking at the moment they accept. Where one exists, the offer is Withdrawn and the Resource is told which Appointment it clashes with, so an acceptance you see in the Optimiser is one you can act on.
+{% endhint %}
+
 Let's say in this scenario that only **2 Resources** accept the offer, when we **Required 3**.
 
 As this is a Manual Run, we will need to go back into the Optimiser to view the outcome of and action the Broadcast. There are 2 different ways we can do this and assess the results:
@@ -180,6 +202,10 @@ As this is a Manual Run, we will need to go back into the Optimiser to view the 
 
 {% hint style="info" %}
 Both of the above options are further [detailed here](./#resource-column).
+{% endhint %}
+
+{% hint style="success" %}
+The Optimiser and Shift Insights show **every** offer on the Shift, with its real Accepted and Pending counts, whatever the Planner's Appointment Resource Status filter is set to. You do not need to clear that filter to see the full picture of a Broadcast.
 {% endhint %}
 
 Still at this point no Resources are confirmed and the Shift remains **Unfilled**
@@ -202,6 +228,10 @@ Re-broadcasting allows you to adjust your approach without starting over. You ca
 {% endhint %}
 
 {% hint style="info" %}
+A Resource who Declined an earlier offer is not sent the Shift again automatically on a re-broadcast, and is not booked by an optimisation run. You can still offer or book them deliberately by selecting them in Manual Selection or Find Resource.
+{% endhint %}
+
+{% hint style="info" %}
 It is important to note, especially for Manual Selection Broadcasts, that if you wish to review the results of your Broadcast you must reopen the Optimiser from within the same Period on the Planner that you first issued the offers.
 {% endhint %}
 
@@ -219,6 +249,18 @@ From here, you will be able to preselect any number of Resources you wish with a
 
 <figure><img src="../../.gitbook/assets/Screenshot 2026-01-15 at 3.58.33 pm.png" alt=""><figcaption></figcaption></figure>
 
+{% hint style="info" %}
+Resources who have already **Accepted** an offer for the Shift open with their tick already in place, so the modal reflects where the Broadcast has got to. Resources whose offers are Pending, Declined or Withdrawn open unticked.
+{% endhint %}
+
+{% hint style="warning" %}
+Unticking a Resource who was preselected because they accepted **withdraws** their offer. Leaving a Pending, Declined or Withdrawn Resource unticked changes nothing, so you can work in the modal without disturbing a Broadcast that is still running.
+{% endhint %}
+
+{% hint style="info" %}
+Ticking a Resource who Declined books them. The automatic methods will not pick a Resource who declined, but a deliberate selection here is treated as your decision and is honoured.
+{% endhint %}
+
 From here, you can select Broadcast in the bottom right to trigger the Broadcast Configuration Modal with the above 3 Resources preselected and the Offer Count defaulted to 3.
 
 <figure><img src="../../.gitbook/assets/Screenshot 2026-01-15 at 3.59.21 pm.png" alt=""><figcaption></figcaption></figure>
@@ -226,6 +268,10 @@ From here, you can select Broadcast in the bottom right to trigger the Broadcast
 Now you are ready to configure the rest of your Broadcast.
 
 This is a handy way to manually determine some or all of the Resources receiving an offer for any particular Shift with clear visibility of their Optimisation Score.
+
+{% hint style="info" %}
+Where a search returns nothing, Find Resource shows a message explaining that no Resources matched, rather than an empty list.
+{% endhint %}
 
 ### Cancelling a Broadcast
 
@@ -277,7 +323,9 @@ Cancel Broadcast also works as a bulk action. If you select multiple Appointment
 
 A Broadcast has ended once its **Broadcast Ends** time has passed, either because the Expiration Window ran out or because it was cancelled. Maica treats offers on an ended Broadcast as closed.
 
-* **Unconfirming a Confirmed Resource:** when a Confirmed Resource is unconfirmed, the other Withdrawn offers on the Appointment return to **Pending** only while the Broadcast is still running, or has no end time, and the Appointment is not **Cancelled**. Once the Broadcast has ended or been cancelled, they stay **Withdrawn**.
+* **Unconfirming a Confirmed Resource:** when a Confirmed Resource is unconfirmed, the offers that the Broadcast withdrew can return to **Pending**, but only while the Broadcast is still running, or has no end time, and the Appointment is not **Cancelled**. Once the Broadcast has ended or been cancelled, they stay **Withdrawn**.
+* **Only Broadcast withdrawals come back.** An assignment withdrawn for another reason, such as Participant Leave, an offboarded Resource or a manual removal, stays **Withdrawn** when a Confirmed Resource is unconfirmed.
+* **Clashes are respected.** An offer is only returned to Pending where the Resource has no clashing confirmed booking left, is still active, and has no approved Unavailability over the Appointment.
 * **Accepting an expired offer:** a Resource who tries to accept an offer after the Broadcast has ended is refused with the message "This offer has expired and can no longer be accepted." This includes a Resource who kept **My Offers** open past the end time.
 * **Planner badge:** the Planner badge counts only **Pending** offers whose Broadcast has not ended, so it matches the **My Offers** list.
 
@@ -295,3 +343,5 @@ Offers that were already **Pending** on an expired Broadcast before your organis
   Select all 12 in the Optimiser, click **Broadcast → Cancel Broadcast** once, then **Confirm**. The cancellation applies to all 12 in a single bulk action.
 * A Broadcast is cancelled, and then a Confirmed Resource on the same Appointment is unconfirmed.\
   The offers withdrawn by the cancellation stay **Withdrawn**, because the Broadcast has ended.
+* A Resource is withdrawn because the Participant went on leave, and the Resource is later unconfirmed on another Appointment.\
+  The leave withdrawal stays **Withdrawn**. Only offers the Broadcast itself withdrew are eligible to return to Pending.

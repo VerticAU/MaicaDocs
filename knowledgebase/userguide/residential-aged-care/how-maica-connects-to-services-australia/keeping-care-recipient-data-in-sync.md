@@ -14,6 +14,24 @@ The care recipient details sync is the core inbound process. It retrieves a resi
 The care recipient details sync can be run for an individual resident or in bulk across residents. The configuration and bulk options are covered in the administration guide.
 {% endhint %}
 
+### Who can run the sync
+
+The sync creates and updates records across Funding, classifications, supplements, assessments, place allocations and the other related Aged Care records, so running it needs access to all of them.
+
+| You hold                                                    | Can you run the sync?                                       |
+| ----------------------------------------------------------- | ----------------------------------------------------------- |
+| **Maica - RACS - Manage Care Recipient**                    | Yes                                                         |
+| **Maica - SaH Claiming Group**                              | Yes                                                         |
+| **Maica - RACS - Care Recipient Sync & Object Permissions** | Yes. Assign this on its own to users who hold neither group |
+
+{% hint style="info" %}
+If the sync stops with an access message on the first record it creates, you are missing one of the permission sets above. Ask your administrator to assign one of them rather than granting access to individual objects.
+{% endhint %}
+
+{% hint style="warning" %}
+The fields that Services Australia maintains, such as the Gateway and Medicare identifiers, the Classification Approval Period and the sync status fields, remain read-only on the Maica record pages. The sync writes them; you do not edit them by hand.
+{% endhint %}
+
 ## The inbound data Maica reads
 
 Beyond the core details sync, Maica reads a number of summaries and statements from Services Australia. Each keeps a specific part of the resident's financial or care picture current.

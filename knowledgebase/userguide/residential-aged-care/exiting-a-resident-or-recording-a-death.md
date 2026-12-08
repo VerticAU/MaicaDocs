@@ -22,6 +22,10 @@ The **Manage Departure** action sits at the top right of the resident's Service 
 The same **Manage Departure** action is used twice in a resident's exit: first to process the departure (the steps below), and later to record the refund payment once you have paid the deposit back. When you reopen the action after a departure has been processed, it takes you straight to the refund step. See [Refunding Lump Sum Deposits](refunding-lump-sum-deposits.md).
 {% endhint %}
 
+{% hint style="warning" %}
+Everyone who records departures, notice details or refunds needs the **Maica - RACS - Departure Processing** permission set, directly or through the RACS Manage Billing and Claiming or Manage Care Recipient permission set groups. This applies to administrators as well.
+{% endhint %}
+
 ## Processing a departure
 
 The departure runs across three steps. You move through them in order, and the financial closure only runs after Services Australia has confirmed the departure.
@@ -32,16 +36,32 @@ The departure runs across three steps. You move through them in order, and the f
 
 The first step shows the resident's current details for reference and asks you to enter the departure-specific information.
 
-| Field                 | Required | What to enter                                                                                                                                    |
-| --------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Departure Date**    | Yes      | The date the resident permanently left. Defaults to today. It must be on or before today, and on or after the resident's entry date.             |
-| **Departure Reason**  | Yes      | The reason the resident left (see the reason codes below).                                                                                       |
-| **Notice Given Date** | No       | The date the resident or their representative gave notice they were leaving. This determines when the refund is due, so enter it if you have it. |
+| Field                       | Required | What to enter                                                                                                                                                      |
+| --------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Departure Date**          | Yes      | The date the resident permanently left. Defaults to today. It must be on or before today, and on or after the resident's entry date.                               |
+| **Departure Reason**        | Yes      | The reason the resident left (see the reason codes below).                                                                                                         |
+| **Departure Notice Status** | Yes      | The notice position you currently hold. The options offered depend on the departure reason, so a death offers only the probate statuses.                           |
+| **Notice Given Date**       | No       | The date the resident or their representative gave notice they were leaving. Required when the status is **Notice Given**, because the refund due date follows it. |
+| **Probate Sighted Date**    | No       | For a death only. The date you sighted the grant of probate or letters of administration. Required when the status is **Probate Sighted**.                         |
 
 A balance summary on this step shows the current balance of any lump sum deposit the resident holds, so you can see the pre-departure position before you proceed.
 
+#### Choosing the Departure Notice Status
+
+| Status              | Choose it when                                                                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Notice Pending**  | The resident has left but you do not yet know whether notice was given, or you are still confirming the date |
+| **Notice Given**    | Notice was given and you have the date                                                                       |
+| **No Notice Given** | The resident left without giving notice                                                                      |
+| **Probate Pending** | The resident has died and probate or letters of administration have not yet been granted or sighted          |
+| **Probate Sighted** | The resident has died and you have sighted the grant                                                         |
+
 {% hint style="info" %}
-The **Notice Given Date** matters financially. If at least 14 days notice was given, the deposit refund is due on the departure date itself. If less than 14 days notice was given, or none, the refund is due within 14 days of departure. Entering an accurate notice date here saves correcting the refund timeframe later.
+The notice status drives the refund due date, so it is worth getting right. **Notice Given** makes the refund due 14 days after the notice date, or on the departure date, whichever is later. **No Notice Given** makes it due 14 days after departure. **Notice Pending** and **Probate Pending** leave the due date blank until you know more, and no overdue interest accrues while they stand.
+{% endhint %}
+
+{% hint style="info" %}
+You do not have to have the full picture at departure. Record **Notice Pending** or **Probate Pending**, complete the departure, then come back to **Manage Departure** and update the status once you have the date. The due date and the interest follow from the status whenever you set it.
 {% endhint %}
 {% endstep %}
 
@@ -52,6 +72,10 @@ When you confirm the details, Maica creates the departure event and submits it t
 
 {% hint style="danger" %}
 The final billing, retention, and refund do not run unless Services Australia accepts the departure submission. This is deliberate: confirmation from Services Australia is the trigger for closing the resident's finances, so the figures can never run ahead of the official record.
+{% endhint %}
+
+{% hint style="info" %}
+Once the departure has been submitted, the **Departure Date** and **Departure Reason** are read-only, because Services Australia already holds them. The notice details stay editable through **Manage Departure** until the refund is recorded.
 {% endhint %}
 {% endstep %}
 
@@ -64,8 +88,8 @@ Once the submission succeeds, Maica runs the resident's financial closure automa
 2. **Departure credits** are issued where a fee that bills in advance had already been charged beyond the departure date, so the resident is not left paying for days after they left (see below).
 3. **Final retention** is deducted from the lump sum deposit, calculated proportionally up to the departure date.
 4. A **refund transaction** is recorded against the lump sum deposit for the balance that remains.
-5. The **refund due date** is calculated and saved, based on the notice given.
-6. The **base interest rate** that applies to the refund is captured against the deposit, so interest can be worked out later.
+5. The **refund due date** is derived from the Departure Notice Status, and is left blank where the status is Notice Pending or Probate Pending.
+6. The **base interest rate** that applies to the refund is captured against the deposit, so interest can be worked out later. Where a refund due date is established, the **penalty rate** for a late refund is captured at the same moment.
 7. All **Agreement Items** are closed and the **Service Agreement** is marked as discharged with the departure date.
 
 When the closure finishes, a summary panel shows the departure date and reason, the final billing period, the refund amount, the refund due date, and the closed status of the Service Agreement.
@@ -148,16 +172,23 @@ For residents on hospital leave, the day-29 reduction in the Means Tested Care F
 
 ## Recording a death and handling probate
 
-A death is recorded the same way as any other departure: open **Manage Departure**, enter the departure date, and select **Deceased** as the reason.
+A death is recorded the same way as any other departure: open **Manage Departure**, enter the departure date, and select **Deceased** as the reason. Maica then offers only the two probate statuses, since notice does not apply to a death.
 
-For a death there is usually no advance notice, so the deposit refund is initially set to fall due 14 days after the departure date. Under the aged care rules, however, the refund of a deceased resident's deposit is not actually due until probate or letters of administration have been granted. When you have sighted the grant of probate, update the refund due date on the lump sum deposit so the refund timeframe and any interest are calculated correctly.
+Under the aged care rules, the refund of a deceased resident's deposit is not due until probate or letters of administration have been granted. Maica reflects that directly:
+
+1. At departure, set **Departure Notice Status** to **Probate Pending**. The refund due date is left blank and no overdue interest accrues, while base interest continues to accrue from the day after departure.
+2. When you have sighted the grant, reopen **Manage Departure**, enter the **Probate Sighted Date** and set the status to **Probate Sighted**. The refund becomes due 14 days after that date, and the penalty rate for a late refund is captured at that moment.
 
 {% hint style="info" %}
 Until probate is sighted, leave the refund as outstanding. The base interest that accrues on the refund still applies from the day after departure, and is calculated when you finally record the refund payment. See [Refunding Lump Sum Deposits](refunding-lump-sum-deposits.md).
 {% endhint %}
 
+{% hint style="warning" %}
+Where your organisation posts refund interest monthly rather than at refund time, interest for a probate-pending estate is posted month by month while you wait. Updating the notice details after interest has been posted does not adjust what has already gone to the ledger, so review the Interest transactions on the Lump Sum Account if the probate date arrives later than expected.
+{% endhint %}
+
 ## What happens after a departure
 
-Processing the departure closes the resident's care and accommodation finances, but it does not, on its own, mark the lump sum deposit as fully refunded. The deposit stays open with a refund amount and a refund due date recorded against it.
+Processing the departure closes the resident's care and accommodation finances, but it does not, on its own, mark the lump sum deposit as fully refunded. The deposit stays open with a refund amount recorded against it, and a refund due date once the notice position allows one to be set.
 
 The deposit is only finalised when you record the actual refund payment, which is a separate step you complete once the money has been paid back. That step also works out any interest owed to the resident or their estate.

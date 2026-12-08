@@ -7,21 +7,27 @@ When a resident leaves your service or passes away, any lump sum accommodation d
 This article covers when a refund is due, how interest is calculated, and how to record the payment in Maica.
 
 {% hint style="warning" %}
-**Prerequisites:** The resident's departure must already be processed through the **Manage Departure** action, so that the refund amount and refund due date are recorded against the deposit. See [Exiting a Resident or Recording a Death](/broken/pages/5165be3af2d6397f82ae455706d7b19c5db43e5c).
+**Prerequisites:** The resident's departure must already be processed through the **Manage Departure** action, so that the refund amount and the departure notice position are recorded against the deposit. See [Exiting a Resident or Recording a Death](exiting-a-resident-or-recording-a-death.md).
 {% endhint %}
 
 ## When is a refund due?
 
-The refund due date is set automatically when you process the departure, based on the notice the resident gave.
+The refund due date is derived from the **Departure Notice Status** recorded on the Service Agreement, and Maica maintains it for you. You set the notice position through the **Manage Departure** action, and the due date follows from it.
 
-| Situation                                          | Refund is due                                                           |
-| -------------------------------------------------- | ----------------------------------------------------------------------- |
-| At least 14 days notice was given before departure | On the departure date                                                   |
-| Less than 14 days notice, or no notice             | Within 14 days of the departure date                                    |
-| The resident has passed away                       | Initially 14 days after departure, then updated once probate is sighted |
+| Departure Notice Status | Refund is due                                                               |
+| ----------------------- | --------------------------------------------------------------------------- |
+| **Notice Pending**      | Not yet determined. The due date stays blank until you record the notice    |
+| **Notice Given**        | 14 days after the notice date, or on the departure date, whichever is later |
+| **No Notice Given**     | 14 days after the departure date                                            |
+| **Probate Pending**     | Not yet determined. The due date stays blank until probate is sighted       |
+| **Probate Sighted**     | 14 days after the **Probate Sighted Date**                                  |
 
 {% hint style="info" %}
-For a death, the refund is not legally due until probate or letters of administration have been granted. Maica sets a provisional due date of 14 days after departure, and you should update it once you have sighted the grant of probate. This keeps the interest calculation accurate.
+While the status is **Notice Pending** or **Probate Pending** the refund due date is deliberately left blank, because the refund is not yet legally due. No overdue interest accrues in that period. Base interest still accrues from the day after departure, so the resident or their estate is not left worse off by the wait.
+{% endhint %}
+
+{% hint style="warning" %}
+The refund due date is maintained by Maica and is not edited directly. To change it, update the notice details through the **Manage Departure** action. The due date is recalculated from the status you record.
 {% endhint %}
 
 ## How interest is calculated
@@ -36,15 +42,37 @@ Base interest is the standard interest that accrues on the deposit from the day 
 
 If you pay the refund after the date it was due, a higher penalty rate applies to the overdue period. This penalty interest accrues from the day after the refund due date up to the date you actually pay. It is calculated on top of the base interest, not instead of it.
 
+The penalty rate is captured against the deposit at the moment the refund due date is established, which is when you record a notice status that sets a due date. If the notice details change and the due date moves, the rate is captured again for the new date.
+
 The table below shows how the two combine.
 
 | When you pay              | Base interest                                    | Penalty interest                                    |
 | ------------------------- | ------------------------------------------------ | --------------------------------------------------- |
 | On or before the due date | From the day after departure to the payment date | None                                                |
 | After the due date        | From the day after departure to the due date     | From the day after the due date to the payment date |
+| While no due date is set  | From the day after departure to the payment date | None                                                |
 
 {% hint style="success" %}
 If the refund is paid on the same day the resident departs, with the refund due that day, no interest is owed. Maica shows the interest as zero in that case and records no interest transaction.
+{% endhint %}
+
+## When interest is posted
+
+Your organisation chooses when refund interest reaches the ledger, using the **Refund Interest Reconciliation** setting on the RACS Configuration tab.
+
+| Option        | When interest is posted                                                                                                                                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **At Refund** | A single Interest transaction is created when you record the refund payment. This is the default, and the behaviour your organisation had before this option existed                                                      |
+| **Monthly**   | The first billing run of each month posts an Interest transaction covering the previous calendar month, for every departed resident whose refund is still outstanding. The remainder is posted when you record the refund |
+
+**Monthly** suits providers who need interest recognised in the period it accrues rather than in a single amount at refund time, which matters most where a refund is outstanding for several months while probate is settled.
+
+{% hint style="info" %}
+On the Monthly option, the **Interest Reconciled To** field on the Lump Sum Account shows the last day interest has been posted up to. Running billing a second time in the same month posts nothing further, so a repeated run cannot double up the interest.
+{% endhint %}
+
+{% hint style="warning" %}
+An actual refund date earlier than **Interest Reconciled To** is refused, because interest has already been posted for a period after that date. Where a refund genuinely needs backdating past that point, ask your billing team to review the Interest transactions on the Lump Sum Account first.
 {% endhint %}
 
 ## Recording the refund payment
@@ -57,7 +85,19 @@ Once you have paid the deposit back to the resident or their estate, return to t
 
 Open the resident's **Service Agreement** record and select **Manage Departure**. Maica detects that the departure is already processed and the refund has not yet been recorded, and takes you straight to the refund step.
 
-The step shows the resident's name, the refund amount, and the refund due date for reference.
+The step shows the resident's name, the refund amount, and the refund due date for reference. Where the notice is still pending, the due date is shown as blank.
+{% endstep %}
+
+{% step %}
+## Confirm the notice details
+
+Check that the **Departure Notice Status** reflects the position you now hold. For a death, record the **Probate Sighted Date** once you have sighted the grant and set the status to **Probate Sighted**. For any other departure, confirm whether notice was given and record the **Notice Given Date**.
+
+The refund due date, and the penalty rate held against it, are both derived from this, so recording it before you enter the refund date keeps the interest calculation correct.
+
+{% hint style="warning" %}
+Changing the notice after interest has already been posted does not adjust the interest already posted. Maica shows a warning before the save and permits it. Where this happens, review the Interest transactions on the Lump Sum Account and correct them by hand.
+{% endhint %}
 {% endstep %}
 
 {% step %}
@@ -80,6 +120,10 @@ As soon as you enter the refund date, Maica calculates and displays the interest
 * **Total interest**, which is the sum of the two.
 
 Review these amounts carefully. They represent the interest owed to the resident or their estate on top of the deposit itself.
+
+{% hint style="info" %}
+Your RACS settings hold the current rates only. Where the refund due date falls in an earlier quarter, for example a probate date recorded retrospectively, a warning asks you to confirm the rate that was current at the time and to correct the figures where it differs.
+{% endhint %}
 {% endstep %}
 
 {% step %}
@@ -88,9 +132,8 @@ Review these amounts carefully. They represent the interest owed to the resident
 When you confirm, Maica:
 
 1. Records the actual refund date against the deposit.
-2. Captures the penalty rate that applied at the due date.
-3. Creates an interest transaction on the deposit for the total interest owed (only if interest is greater than zero).
-4. Records the total interest paid.
+2. Creates an interest transaction on the deposit for the interest still owed (only if interest is greater than zero). On the Monthly option, this covers the period since interest was last posted.
+3. Records the total interest paid.
 
 Once the deposit balance has been fully cleared, the deposit is marked as **Refunded** and the resident's exit is complete.
 

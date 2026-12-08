@@ -6,7 +6,7 @@ noIndex: true
 
 # Care Recipient Sync
 
-## Overview&#x20;
+## Overview
 
 The Care Recipient Sync process is a process that retrieves data from the Services Australia "Support at Home" API suite. This process uses the Care Recipient ID to pull funding and support-related data for a single Care Recipient and stores the data across various related objects, all associated with a parent Plan record. In doing so, it ensures that Plans, Budgets, Services, and Contributions in Maica always reflect the most up-to-date information available.
 
@@ -20,7 +20,25 @@ Each Care Recipient can only have one active Support at Home Plan at a time. All
 
 Please refer to the step-by-step walkthrough of running the sync in Maica for more detail.
 
-## Sync Process&#x20;
+## Who can run the sync
+
+The sync writes across Funding, classifications, supplements, assessments, place allocations and the other related Aged Care records, so running it needs access to all of them.
+
+| You hold                                                    | Can you run the sync?                                       |
+| ----------------------------------------------------------- | ----------------------------------------------------------- |
+| **Maica - SaH Claiming Group**                              | Yes                                                         |
+| **Maica - RACS - Manage Care Recipient**                    | Yes                                                         |
+| **Maica - RACS - Care Recipient Sync & Object Permissions** | Yes. Assign this on its own to users who hold neither group |
+
+{% hint style="info" %}
+If the sync stops with an access message on the first record it creates, you are missing one of the permission sets above. Ask your administrator to assign one of them rather than granting access to individual objects.
+{% endhint %}
+
+{% hint style="warning" %}
+The fields that Services Australia maintains, such as the Gateway and Medicare identifiers and the sync status fields, remain read-only on the Maica record pages. The sync writes them; you do not edit them by hand.
+{% endhint %}
+
+## Sync Process
 
 ### 1. Launch the Sync
 
@@ -65,9 +83,9 @@ Once complete, Maica displays a success message confirming that the sync is fini
 * A count of records updated across Budgets, Approved Services, Classifications, Individual Contributions, and Supplement Allocations
 * A **Budget** link, taking you directly to the related Plan record
 
-Once done, you can close the modal and refer to the updated records.&#x20;
+Once done, you can close the modal and refer to the updated records.
 
-## What is happening in the background?&#x20;
+## What is happening in the background?
 
 Behind the scenes, the sync process retrieves information via three stages:
 
@@ -75,18 +93,18 @@ Behind the scenes, the sync process retrieves information via three stages:
 2. **Individual Contributions** – participant payment responsibilities
 
 {% hint style="warning" %}
-Please refer to the important information below regarding [Individual Contributions ](care-recipient-sync.md#things-to-note-individual-contributions)
+Please refer to the important information below regarding [Individual Contributions](care-recipient-sync.md#things-to-note-individual-contributions)
 {% endhint %}
 
 3. **Budgets & Entitlements** – overall funding and detailed allocations
 
-For more information on this process, please refer to the [Admin Guide](https://app.gitbook.com/s/9selzjEx6KX7RYEawAVr/support-at-home/care-recipient-sync).&#x20;
+For more information on this process, please refer to the [Admin Guide](https://app.gitbook.com/s/9selzjEx6KX7RYEawAVr/support-at-home/care-recipient-sync).
 
-For a visual representation of this process, please refer to the diagram below:&#x20;
+For a visual representation of this process, please refer to the diagram below:
 
 <figure><img src="../.gitbook/assets/Care Recipient Sync .png" alt="" width="443"><figcaption></figcaption></figure>
 
-## Things to Note: Individual Contributions&#x20;
+## Things to Note: Individual Contributions
 
 #### **How Individual Contributions Are Managed During Syncs**
 

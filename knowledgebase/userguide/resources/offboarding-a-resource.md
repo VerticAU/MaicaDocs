@@ -10,12 +10,16 @@ When a staff member leaves your organisation, whether they resign, retire, are t
 
 The **Resource Offboarding** feature provides a safe, guided process to do this. It ensures the Resource is removed from all future Appointments and marked inactive in your system.
 
-{% hint style="danger" %}
-This process cannot be undone, so please review all details carefully before confirming.
+{% hint style="warning" %}
+Offboarding deactivates the Resource and withdraws their upcoming assignments. Please review all details carefully before confirming.
 {% endhint %}
 
 {% hint style="info" %}
 The **Offboard Resource** quick action is gated by the **Maica - Resource Offboarding** permission set, which is not assigned automatically. An administrator without it sees the button but is taken to a **No Permission Set** screen when they select it.
+{% endhint %}
+
+{% hint style="info" %}
+The action also requires the **Run Flows** user permission, which comes from the profile or another permission set rather than from **Maica - Resource Offboarding**. A user without it does not see the **Offboard Resource** button at all, because Salesforce hides flow actions from users who cannot run flows.
 {% endhint %}
 
 ***
@@ -27,8 +31,12 @@ When you offboard a Resource, Maica:
 1. **Sets an End Date** for when the Resource stops working with Participants.
 2. **Stores the Offboarding Reason** so your organisation has a clear record.
 3. **Marks the Resource as inactive**, either straight away or on the End Date, depending on the date you choose.
-4. **Deletes the Resource's Appointment assignments** at the moment they become inactive.
-5. **Prevents accidental reassignment** of that Resource by automatically deleting any new future assignments added after offboarding.
+4. **Withdraws the Resource's Appointment assignments** at the moment they become inactive, recording a **Withdrawal Reason** of **Offboarded** and the date and time of the withdrawal.
+5. **Prevents accidental reassignment** of that Resource by automatically withdrawing any new future assignments added after offboarding.
+
+{% hint style="success" %}
+Withdrawn assignments are kept, not deleted. Each one stays on the Appointment with a **Status** of **Withdrawn**, a **Withdrawal Reason** and a **Withdrawn On** timestamp, so you keep a reportable record of who was rostered and when they were removed.
+{% endhint %}
 
 #### **When the Resource becomes inactive**
 
@@ -40,14 +48,26 @@ The End Date you choose decides when the Resource is deactivated, and this is th
 Choose an End Date **in the past** when you need the Resource deactivated straight away, for example to free up the linked User. With an End Date of today or later, the Resource stays active until the day after the End Date, and anything that depends on it being inactive stays blocked in the meantime.
 {% endhint %}
 
-#### **Which assignments are deleted**
+#### **Which assignments are withdrawn**
 
-The Appointment assignments are deleted at the point the Resource becomes inactive, not at the point you confirm.
+The Appointment assignments are withdrawn at the point the Resource becomes inactive, not at the point you confirm.
 
-Maica deletes every Appointment assignment for that Resource whose Appointment is scheduled **from midnight on the day of deactivation onwards**. An Appointment earlier the same day is deleted too.
+Maica withdraws every Appointment assignment for that Resource whose Appointment **has not yet finished** at that moment, including an Appointment later the same day.
+
+Some assignments are deliberately left exactly as they are, because work has already been done against them:
+
+* An Appointment that has already finished.
+* An assignment that is checked in or checked out.
+* An assignment that has actual times recorded.
+* An assignment whose Appointment is Completed, Quick Completed or cancelled.
+* An assignment whose Shift is Completed or Quick Completed.
 
 {% hint style="info" %}
-Only the Resource's _assignment_ is deleted. The Appointment itself remains scheduled for its other Resources and Participants. Past Appointment assignments are never touched.
+Only the Resource's _assignment_ is withdrawn. The Appointment itself remains scheduled for its other Resources and Participants. Past Appointment assignments are never touched.
+{% endhint %}
+
+{% hint style="warning" %}
+Where the withdrawn worker was the only Confirmed Resource, the Appointment's Assigned Resources count reduces and the Appointment shows as **Unfilled** in the Planner, so it can be refilled.
 {% endhint %}
 
 ***
@@ -82,15 +102,7 @@ The End Date is **inclusive**, meaning the Resource remains active until the end
 
 #### **If the Resource has future Appointments after the End Date**
 
-Maica will display a message telling you how many Appointment assignments will be affected.
-
-The message will say something like:
-
-> “This Resource is assigned to 12 future Appointments after the selected End Date.\
-> These Appointment assignments will be **deleted**.\
-> ⚠️ These actions cannot be undone.”
-
-This allows you to review the impact before confirming.
+Maica will display a message telling you how many Appointment assignments will be affected, so you can review the impact before confirming.
 
 ***
 
@@ -100,9 +112,9 @@ The confirmation screen summarises your choices:
 
 * End Date
 * Offboarding Reason
-* Number of Appointment assignments to be deleted
+* Number of Appointment assignments to be withdrawn
 
-When you click **Confirm & Offboard**, the End Date and Offboarding Reason are saved, and the Resource is deactivated either immediately or on the End Date as described above. The Appointment assignments are deleted at the moment of deactivation.
+When you click **Confirm & Offboard**, the End Date and Offboarding Reason are saved, and the Resource is deactivated either immediately or on the End Date as described above. The Appointment assignments are withdrawn at the moment of deactivation.
 
 ***
 
@@ -113,7 +125,7 @@ Once complete, you’ll see a success message that confirms:
 * The Resource has been offboarded
 * The End Date
 * The Offboarding Reason
-* The number of Appointment assignments deleted
+* The number of Appointment assignments withdrawn
 
 ***
 
@@ -125,11 +137,11 @@ This matters when a staff member returns in a new role, or when a Resource recor
 
 You have two options:
 
-* **Repoint the User.** Change the **User** on one of the Resources to a different User, or clear it. This is the non-destructive option and deletes nothing.
+* **Repoint the User.** Change the **User** on one of the Resources to a different User, or clear it. This is the non-destructive option and changes no assignments.
 * **Off-board the redundant Resource**, using an End Date in the past so the User is freed straight away.
 
-{% hint style="danger" %}
-Before off-boarding either Resource, confirm which one holds the worker's upcoming Appointments. Off-boarding deletes that Resource's assignments from the day of deactivation onwards, so retiring the wrong one of the pair takes the worker's upcoming work with it.
+{% hint style="warning" %}
+Before off-boarding either Resource, confirm which one holds the worker's upcoming Appointments. Off-boarding withdraws that Resource's unfinished assignments, so retiring the wrong one of the pair takes the worker off their upcoming work. The assignments are kept as history, so you can see exactly what was withdrawn and re-add the Resource where you need to.
 {% endhint %}
 
 {% hint style="info" %}
@@ -144,7 +156,9 @@ Where a User is already linked to two active Resources from before your organisa
 
 <summary>What if I accidentally offboard the wrong Resource?</summary>
 
-Offboarding actions **cannot be undone**, because Appointment assignments are permanently deleted. Contact your system administrator if you need support.
+The assignments are withdrawn rather than deleted, so the record of who was rostered is kept. Reactivate the Resource, then add them back to the Appointments they should still cover. Re-adding a withdrawn Resource reuses their existing assignment rather than creating a second one, so the assignment keeps its history.
+
+Contact your system administrator if you need support.
 
 </details>
 
@@ -152,7 +166,7 @@ Offboarding actions **cannot be undone**, because Appointment assignments are pe
 
 <summary>What happens if someone books this Resource into future Appointments after offboarding?</summary>
 
-If those Appointments occur after the Resource has been deactivated, the assignments are automatically removed.
+If those Appointments occur after the Resource has been deactivated, the assignments are automatically withdrawn.
 
 </details>
 
@@ -160,7 +174,7 @@ If those Appointments occur after the Resource has been deactivated, the assignm
 
 <summary>Will the Appointment itself be deleted?</summary>
 
-No. Only the _Resource’s assignment_ to the Appointment is removed. The Appointment remains scheduled for other Resources and Participants.
+No. Only the _Resource’s assignment_ is withdrawn. The Appointment remains scheduled for other Resources and Participants, and shows as Unfilled if the withdrawal leaves it short.
 
 </details>
 
@@ -168,7 +182,15 @@ No. Only the _Resource’s assignment_ to the Appointment is removed. The Appoin
 
 <summary>Does this affect past Appointments?</summary>
 
-No. Only assignments from the day of deactivation onwards are removed.
+No. Only assignments whose Appointment has not yet finished are withdrawn. An Appointment that has already finished, or one that is checked in, checked out, Completed, Quick Completed or cancelled, is left exactly as it is.
+
+</details>
+
+<details>
+
+<summary>Where can I see why an assignment was withdrawn?</summary>
+
+Open the Appointment Resource record. **Withdrawal Reason** shows why the assignment was withdrawn, for example **Offboarded**, **Participant Leave** or **Manually Removed**, and **Withdrawn On** shows when. Both fields are tracked in field history, along with **Status**.
 
 </details>
 
