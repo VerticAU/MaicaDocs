@@ -10,6 +10,26 @@ noIndex: true
 
 The Care Recipient Sync process is a process that retrieves data from the Services Australia "Support at Home" API suite. This process uses the Care Recipient ID to pull funding and support-related data for a single Care Recipient and stores the data across various related objects, all associated with a parent Plan record.
 
+## Permissions
+
+The sync creates and updates records across Funding, classifications, supplements, assessments, place allocations and the other related Aged Care objects. A user who cannot write to all of them stops with an access message on the first record the sync creates.
+
+Three packaged permission sets grant what the sync needs:
+
+<table><thead><tr><th width="340">Permission set or group</th><th>Use it for</th></tr></thead><tbody><tr><td><strong>Maica - SaH Claiming Group</strong></td><td>Users who run Support at Home claiming and the sync</td></tr><tr><td><strong>Maica - RACS - Manage Care Recipient</strong></td><td>Users who manage residential Care Recipients and run the sync</td></tr><tr><td><strong>Maica - RACS - Care Recipient Sync &#x26; Object Permissions</strong></td><td>Users who run the sync but hold neither of the groups above. Assign it on its own, alongside Maica - Base</td></tr></tbody></table>
+
+{% hint style="warning" %}
+Neither of the two groups grants Funding **delete**. The sync does not need it, and granting it is not required to resolve an access message.
+{% endhint %}
+
+{% hint style="info" %}
+The fields that the Services Australia gateway maintains, such as the SPARC and My Aged Care Gateway identifiers, the Medicare identity fields, the Contact sync status fields, the Classification Approval Period and the AT High Approved Amount, are editable through permissions so the sync can write them, while remaining read-only on the packaged record pages. This matches the way the NDIS sync works.
+{% endhint %}
+
+{% hint style="warning" %}
+After a package upgrade, confirm in **Setup > Permission Set Groups** that these groups show a status of **Updated**, and recalculate any showing **Outdated**. Where users were previously assigned object permission sets directly as a workaround, remove those direct assignments once the group has recalculated.
+{% endhint %}
+
 ## Plan Record Validation
 
 Prior to beginning the integration, Maica first needs to run some Validation to determine whether an active **Support at Home Plan** already exists for the Care Recipient. Maica will:
@@ -52,8 +72,6 @@ GET `maica__Classification__c` WHERE `maica__Plan__c` = {Created `maica__Plan__c
 * **Plan Start Date** will be set to:
   * The **Start Date of the earliest Classification record**
 
-
-
 **Plan End Date Logic**
 
 Maica will evaluate the **End Date** of all related Classification records and apply the following rules:
@@ -74,9 +92,9 @@ This approach ensures that:
 * Plan data remains current, consistent, and aligned with Services Australia data structures
 * Each Care Recipient maintains **only one active Support at Home Plan** at any time
 
-Once done, Maica can then process with the first callout as per the steps below:&#x20;
+Once done, Maica can then process with the first callout as per the steps below:
 
-## Integration Process&#x20;
+## Integration Process
 
 ### **Step 1: Care Recipient Summary API Callout**
 
@@ -127,7 +145,7 @@ Once done, Maica can then process with the first callout as per the steps below:
 
 To ensure accuracy and consistency with the latest government data, **all existing Individual Contribution records are deleted and then fully recreated during each sync**.\
 \
-So, <br>
+So,<br>
 
 * **Do not create custom relationships** (e.g., lookups, references, or dependencies) between `Individual Contribution` records and any other records in the system.\
   These links will be removed each time the sync runs because the previous records are replaced with newly created ones.
@@ -156,7 +174,7 @@ So, <br>
 * Budgets are linked to the Plan; entitlements are linked to their respective budgets.
 * This structure reflects the total available funding for the care recipient.
 
-By progressing through these three stages — summary data, individual contributions, and budgets — the Care Recipient Sync process creates a single, consistent record of all Support at Home information. All retrieved records are stored in their respective objects and related back to the Support at Home Plan & only one active Plan per Care Recipient is maintained.
+By progressing through these three stages, summary data, individual contributions, and budgets, the Care Recipient Sync process creates a single, consistent record of all Support at Home information. All retrieved records are stored in their respective objects and related back to the Support at Home Plan & only one active Plan per Care Recipient is maintained.
 
 For a visual representation of this process, please refer to the diagram below:
 

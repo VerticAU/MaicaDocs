@@ -10,16 +10,25 @@ Maica uses Salesforce **Business Hours** and **Holidays** to decide whether a da
 
 Maica looks at two kinds of Business Hours calendar:
 
-| Calendar     | Business Hours Name                                       | Applies to                                  |
-| ------------ | --------------------------------------------------------- | ------------------------------------------- |
-| **National** | `Maica Holidays`                                          | Every Appointment and Shift, in every state |
-| **State**    | `Maica Holidays (VIC)`, `Maica Holidays (NSW)`, and so on | Only Appointments and Shifts in that state  |
+| Calendar     | Business Hours Name                                                               | Applies to                                  |
+| ------------ | --------------------------------------------------------------------------------- | ------------------------------------------- |
+| **National** | `Maica Holidays`                                                                  | Every Appointment and Shift, in every state |
+| **State**    | The calendar you map to that state, or `Maica Holidays (VIC)`, `(NSW)`, and so on | Only Appointments and Shifts in that state  |
 
 A date is treated as a Public Holiday when it is a Holiday on the national calendar **or** on the calendar for the Appointment's state.
 
 {% hint style="warning" %}
 Maica does not read the name of a **Holiday** record. A Holiday becomes national or state based **only** through the Business Hours calendar it is linked to. Adding a state suffix such as `(VIC)` to a Holiday's name has no effect.
 {% endhint %}
+
+### How Maica finds a state's calendar
+
+Maica finds the calendar for a state in one of two ways, in this order:
+
+1. **The Public Holiday Calendars setting**, which maps each state to the Business Hours calendar that holds its holidays. This is the recommended approach, because the calendar can be named anything you like.
+2. **The naming convention**, used for any state the setting does not map. Maica looks for an active calendar whose name begins with `Maica Holidays` and contains that state's code, for example `Maica Holidays (WA)`.
+
+See [Mapping your state calendars](public-holiday-configuration.md#mapping-your-state-calendars) below.
 
 ### How Maica determines the Appointment's state
 
@@ -35,16 +44,44 @@ If none of these fields has a value, only the national `Maica Holidays` calendar
 These are free text fields. For state based holidays to apply, they must contain the short state code exactly as shown in the table below (for example `VIC`, not `Victoria` or `Vic.`). A full state name will not match any state calendar, and that state's holidays will be silently ignored.
 {% endhint %}
 
-| State                        | State code | State calendar name    |
-| ---------------------------- | ---------- | ---------------------- |
-| Victoria                     | `VIC`      | `Maica Holidays (VIC)` |
-| New South Wales              | `NSW`      | `Maica Holidays (NSW)` |
-| Queensland                   | `QLD`      | `Maica Holidays (QLD)` |
-| Western Australia            | `WA`       | `Maica Holidays (WA)`  |
-| South Australia              | `SA`       | `Maica Holidays (SA)`  |
-| Tasmania                     | `TAS`      | `Maica Holidays (TAS)` |
-| Australian Capital Territory | `ACT`      | `Maica Holidays (ACT)` |
-| Northern Territory           | `NT`       | `Maica Holidays (NT)`  |
+| State                        | State code | Default state calendar name |
+| ---------------------------- | ---------- | --------------------------- |
+| Victoria                     | `VIC`      | `Maica Holidays (VIC)`      |
+| New South Wales              | `NSW`      | `Maica Holidays (NSW)`      |
+| Queensland                   | `QLD`      | `Maica Holidays (QLD)`      |
+| Western Australia            | `WA`       | `Maica Holidays (WA)`       |
+| South Australia              | `SA`       | `Maica Holidays (SA)`       |
+| Tasmania                     | `TAS`      | `Maica Holidays (TAS)`      |
+| Australian Capital Territory | `ACT`      | `Maica Holidays (ACT)`      |
+| Northern Territory           | `NT`       | `Maica Holidays (NT)`       |
+
+## Mapping your state calendars
+
+If your state holiday calendars are not named using the `Maica Holidays` convention, map them instead. This is the better option where your organisation already maintains holiday calendars under its own names, or shares them with another system.
+
+{% hint style="info" %}
+To set the mapping, navigate to **Maica Settings > Billing** and complete the **Public Holiday Calendars** field.
+{% endhint %}
+
+Enter one line per state, in the form `state code`, a colon, then the exact Business Hours Name of the calendar that holds that state's holidays:
+
+```
+NSW: Australia Sydney
+VIC: Australia Melbourne
+WA: Perth Public Holidays
+```
+
+* A state with no line continues to use the naming convention, so you only need lines for the states whose calendars sit outside it.
+* The calendar name must match the **Business Hours Name** exactly.
+* The national `Maica Holidays` calendar is not mapped here. It is always found by name.
+
+{% hint style="danger" %}
+A calendar you map here must be set to **24 hours on every day of the week**, exactly like a `Maica Holidays` calendar. A calendar with standard office hours makes every date read as a Public Holiday for that state.
+{% endhint %}
+
+{% hint style="warning" %}
+A typo in a mapping line is not reported. Maica silently falls back to the naming convention for that state, which usually means the state's holidays stop applying. Check the calendar name character for character after you save.
+{% endhint %}
 
 ## Setting up your Business Hours calendars
 
@@ -64,12 +101,12 @@ In Salesforce `Setup`, search for `Business Hours` and open it.
 
 Click `New Business Hours` and complete the fields below.
 
-| Field                   | Value                                                                                                                                                                                                                                                                                         |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Business Hours Name** | `Maica Holidays` (exactly as shown)                                                                                                                                                                                                                                                           |
-| **Active**              | Ticked                                                                                                                                                                                                                                                                                        |
-| **Time Zone**           | The easternmost time zone your Appointments use. For most organisations this is `(GMT+10:00/+11:00) Australian Eastern Standard Time (Australia/Sydney)` or the Melbourne equivalent. See [Choosing the right time zone](public-holiday-configuration.md#choosing-the-right-time-zone) below. |
-| **Business Hours**      | Leave the default of **24 Hours** ticked for **every day**, Sunday to Saturday                                                                                                                                                                                                                |
+| Field                   | Value                                                                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Business Hours Name** | `Maica Holidays` (exactly as shown)                                                                                                     |
+| **Active**              | Ticked                                                                                                                                  |
+| **Time Zone**           | Your organisation's main time zone. See [How time zones are handled](public-holiday-configuration.md#how-time-zones-are-handled) below. |
+| **Business Hours**      | Leave the default of **24 Hours** ticked for **every day**, Sunday to Saturday                                                          |
 
 Click `Save`.
 {% endstep %}
@@ -77,7 +114,7 @@ Click `Save`.
 {% step %}
 #### Create a calendar for each state
 
-Repeat the previous step for each state you need, using the state calendar name from the table above.
+Repeat the previous step for each state you need. Either use the naming convention below, or give the calendar a name of your own and map it in the **Public Holiday Calendars** setting.
 
 | Field                   | Value                                                                                |
 | ----------------------- | ------------------------------------------------------------------------------------ |
@@ -87,7 +124,7 @@ Repeat the previous step for each state you need, using the state calendar name 
 | **Business Hours**      | Leave the default of **24 Hours** ticked for **every day**, Sunday to Saturday       |
 
 {% hint style="danger" %}
-Use the short state code in brackets only. Do not use full state names such as `Maica Holidays New South Wales`. Maica matches the state code anywhere in the calendar name, so a `WA` Appointment would also match "New South **Wa**les" and pick up NSW holidays.
+If you use the naming convention, use the short state code in brackets only. Do not use full state names such as `Maica Holidays New South Wales`. Maica matches the state code anywhere in the calendar name, so a `WA` Appointment would also match "New South **Wa**les" and pick up NSW holidays. Mapping the calendar in the **Public Holiday Calendars** setting avoids this entirely.
 {% endhint %}
 
 {% hint style="warning" %}
@@ -98,23 +135,26 @@ Do not create any other active Business Hours whose name begins with `Maica Holi
 
 ### Why every calendar must be 24 hours, every day
 
-Maica checks each date at the very start of the day (00:00). If a `Maica Holidays` calendar is not open at 00:00 on a given day, Maica treats that day as a Public Holiday.
+Maica checks each date at the very start of the day (00:00). If a holiday calendar is not open at 00:00 on a given day, Maica treats that day as a Public Holiday.
 
 This means a calendar with standard office hours (for example 9:00 AM to 5:00 PM, Monday to Friday) makes **every date** a Public Holiday. The most common symptom is that Appointments cannot be saved because no Agreement or Support Item exists for a Public Holiday service.
 
-### Choosing the right time zone
+This applies to every calendar Maica reads, whether it is found by the naming convention or mapped in the **Public Holiday Calendars** setting.
 
-Maica checks each date at 00:00 in the **Appointment's** time zone. This is the **Time Zone** on the Appointment, or your organisation's default time zone if the Appointment has none. To learn how an Appointment's time zone is set, see [Maica Timezone Management](/broken/pages/f19aff7ac15d4585702ad511d2b1a4e039bac3f0).
+### How time zones are handled
 
-A calendar's time zone must be the **same as, or east of,** the Appointments it applies to. If the calendar is west of the Appointment, 00:00 in the Appointment's time zone is still the previous day on the calendar, and Maica checks the wrong date.
+Maica reads each holiday calendar at the start of the date **in that calendar's own time zone**. A calendar set to `Australia/Perth` is read on the Perth date, and a calendar set to `Australia/Sydney` on the Sydney date, so each one reports its own holidays correctly whatever the time zone of the Appointment or of the user.
 
-| Calendar                    | Recommended time zone                                                                      |
-| --------------------------- | ------------------------------------------------------------------------------------------ |
-| `Maica Holidays` (national) | Australia/Sydney or Australia/Melbourne, because it applies to Appointments in every state |
-| State calendars             | The time zone of that state                                                                |
+In practice this means:
 
-{% hint style="warning" %}
-Do not set the national calendar to Brisbane or Perth time if you deliver services in states that observe daylight saving. During daylight saving, Maica would check the day before the holiday for Appointments in those states.
+* A calendar's time zone no longer has to match, or sit east of, the Appointments it applies to.
+* Set each state calendar to the time zone of the state it covers, which is the most natural reading of the calendar.
+* Set the national calendar to your organisation's main time zone.
+
+The Appointment's own time zone still determines **which date** is evaluated. To learn how an Appointment's time zone is set, see [Maica Timezone Management](/broken/pages/f19aff7ac15d4585702ad511d2b1a4e039bac3f0).
+
+{% hint style="info" %}
+Costs that were already calculated before your organisation upgraded are not recalculated. They pick up the corrected Support Item the next time they are costed, so a holiday period that needs correcting should be re-costed.
 {% endhint %}
 
 ## Adding Holidays
@@ -154,7 +194,7 @@ Open the Holiday, click `Add/Remove` under **Business Hours**, and move the corr
 | Holiday type                                     | Link it to                                                                     | Example                                             |
 | ------------------------------------------------ | ------------------------------------------------------------------------------ | --------------------------------------------------- |
 | **National** (observed in every state)           | `Maica Holidays` only                                                          | Christmas Day                                       |
-| **State based** (observed in one or more states) | The calendar for **each** state that observes it, and **not** `Maica Holidays` | Melbourne Cup linked to `Maica Holidays (VIC)` only |
+| **State based** (observed in one or more states) | The calendar for **each** state that observes it, and **not** `Maica Holidays` | Melbourne Cup linked to the Victorian calendar only |
 
 Click `Save`.
 
@@ -165,7 +205,7 @@ Never link a state based holiday to the national `Maica Holidays` calendar. Ever
 {% endhint %}
 
 {% hint style="success" %}
-A holiday observed in several states, but not nationally, can be linked to several state calendars. For example, link a holiday to both `Maica Holidays (NSW)` and `Maica Holidays (ACT)` if it applies in both.
+A holiday observed in several states, but not nationally, can be linked to several state calendars. For example, link a holiday to both the NSW and the ACT calendars if it applies in both.
 {% endhint %}
 {% endstep %}
 {% endstepper %}
@@ -178,9 +218,9 @@ If your organisation followed those instructions, update it as follows:
 
 {% stepper %}
 {% step %}
-#### Create the state calendars you need
+#### Create or map the state calendars you need
 
-Create the state calendars you need, as described in [Create a calendar for each state](public-holiday-configuration.md#3.-create-a-calendar-for-each-state).
+Create the state calendars you need, as described in [Create a calendar for each state](public-holiday-configuration.md#3.-create-a-calendar-for-each-state), or map your existing calendars in [Public Holiday Calendars](public-holiday-configuration.md#mapping-your-state-calendars).
 {% endstep %}
 
 {% step %}
@@ -198,13 +238,13 @@ Leave national Holidays linked to `Maica Holidays` only.
 {% step %}
 #### Remove old or incorrectly named calendars
 
-Deactivate any other active Business Hours whose name begins with `Maica Holidays`, and rename any state calendars that use full state names.
+Deactivate any other active Business Hours whose name begins with `Maica Holidays`, and rename any state calendars that use full state names, unless you are mapping them by name instead.
 {% endstep %}
 
 {% step %}
-#### Check calendar hours and time zones
+#### Check calendar hours
 
-Check that every `Maica Holidays` calendar is set to 24 hours on every day and uses a suitable time zone.
+Check that every calendar Maica reads, whether named by convention or mapped, is set to 24 hours on every day of the week.
 {% endstep %}
 
 {% step %}
@@ -220,11 +260,11 @@ You do not need to rename existing Holidays. The state suffix in a Holiday's nam
 
 ## Troubleshooting
 
-| Symptom                                                                                  | Likely cause                                                                                      | Fix                                                                                |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| A state holiday is treated as a Public Holiday in every state                            | The Holiday is linked to `Maica Holidays`                                                         | Remove `Maica Holidays` from the Holiday and link it to the state calendar instead |
-| Appointments in one state pick up another state's holidays                               | A state calendar uses a full state name, or more than one calendar matches the state              | Rename state calendars to the bracketed short codes and remove duplicates          |
-| A state holiday is never treated as a Public Holiday                                     | The Location or Appointment state is blank or uses a full name, or the state calendar is inactive | Use the short state code, and make sure the state calendar is active               |
-| Every date is treated as a Public Holiday                                                | A `Maica Holidays` calendar is not set to 24 hours on every day                                   | Tick **24 Hours** for all seven days on every `Maica Holidays` calendar            |
-| The day before a holiday is treated as a Public Holiday, or the holiday itself is missed | The calendar's time zone is west of the Appointment's time zone                                   | Move the calendar to the Appointment's time zone or further east                   |
-| Only part of a holiday is recognised                                                     | The Holiday was not created as **All Day**                                                        | Edit the Holiday and select **All Day**                                            |
+| Symptom                                                       | Likely cause                                                                                                                 | Fix                                                                                                                            |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| A state holiday is treated as a Public Holiday in every state | The Holiday is linked to `Maica Holidays`                                                                                    | Remove `Maica Holidays` from the Holiday and link it to the state calendar instead                                             |
+| Appointments in one state pick up another state's holidays    | A state calendar uses a full state name, or more than one calendar matches the state                                         | Map the calendar in **Public Holiday Calendars**, or rename state calendars to the bracketed short codes and remove duplicates |
+| A state holiday is never treated as a Public Holiday          | The Location or Appointment state is blank or uses a full name, the state calendar is inactive, or a mapping line has a typo | Use the short state code, make sure the state calendar is active, and check the mapping line character for character           |
+| Every date is treated as a Public Holiday                     | A holiday calendar is not set to 24 hours on every day                                                                       | Tick **24 Hours** for all seven days on every calendar Maica reads                                                             |
+| A holiday period was costed incorrectly before the upgrade    | Costs calculated before the upgrade are not recalculated automatically                                                       | Re-cost the affected period                                                                                                    |
+| Only part of a holiday is recognised                          | The Holiday was not created as **All Day**                                                                                   | Edit the Holiday and select **All Day**                                                                                        |
